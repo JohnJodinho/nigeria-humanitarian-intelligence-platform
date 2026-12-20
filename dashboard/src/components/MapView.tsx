@@ -1,9 +1,12 @@
 // Interactive Leaflet map — client only, loaded with ssr: false via MapLazy.
 // Points are LGA centre points from core.dim_admin2 latitude/longitude.
 // No LGA boundaries are drawn and none are invented: each bubble sits on
-// the LGA's recorded centre point. Tiles are CARTO light basemap
-// (OpenStreetMap data), chosen because it is light on mobile data and
-// keeps the bubbles readable. scrollWheelZoom is off so the page can
+// the LGA's recorded centre point. Tiles are standard OpenStreetMap
+// tiles (https://tile.openstreetmap.org/{z}/{x}/{y}.png), which need no
+// API key. The CARTO basemap previously used here now requires an API
+// key and rendered only an "API KEY REQUIRED" watermark, so it was
+// removed. OSM tiles are light on mobile data and keep the bubbles
+// readable. scrollWheelZoom is off so the page can
 // still be scrolled on mobile; pinch zoom and the +/- buttons work.
 "use client";
 import { useEffect, useRef, useState } from "react";
@@ -54,9 +57,9 @@ export default function MapView({
         zoomControl: true,
         attributionControl: true,
       }).setView([10.9, 12.4], 7);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
       mapRef.current = map;
       layerRef.current = L.layerGroup().addTo(map);
