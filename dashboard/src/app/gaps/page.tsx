@@ -40,6 +40,7 @@ export default async function GapsPage({ searchParams }: { searchParams: Record<
       <MapCard
         title="Gap LGAs — map"
         definition="Red bubbles are the gap LGAs: PIN of at least 50,000 with fewer than 10 operating partners. Grey dots are the other needs LGAs, for context."
+        page="gaps"
         points={gapPoints(rows)}
         contextPoints={pinPoints(contextRows).map((p) => ({ ...p, color: "#94a3b8" }))}
         legend={[

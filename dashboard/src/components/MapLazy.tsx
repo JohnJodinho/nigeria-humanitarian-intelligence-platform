@@ -20,6 +20,7 @@ export function MapCard(props: {
   contextPoints?: MapPoint[];
   legend: MapLegendItem[];
   note?: string;
+  page: import("@/lib/mapStyles").MapPage;
 }) {
   return <MapView {...props} />;
 }

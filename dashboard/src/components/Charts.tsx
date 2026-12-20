@@ -38,6 +38,9 @@ export function TooltipBox({ active, payload, label, formatter }: any) {
 const compactMoney = (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${Math.round(v / 1000)}k`);
 
 export function BarChartCard({ data, xKey, yKey, name }: { data: any[]; xKey: string; yKey: string; name: string }) {
+  // One hue for every bar. The old rainbow (a different colour per bar)
+  // made the 52-round IDP chart unreadable and passed no information:
+  // the bar's height already carries the value.
   return (
     <div className="h-56 w-full sm:h-72">
       <ResponsiveContainer width="100%" height="100%">
@@ -46,11 +49,7 @@ export function BarChartCard({ data, xKey, yKey, name }: { data: any[]; xKey: st
           <XAxis dataKey={xKey} fontSize={11} interval="preserveStartEnd" minTickGap={16} tickMargin={4} />
           <YAxis fontSize={11} width={40} tickFormatter={compactMoney} />
           <Tooltip content={<TooltipBox />} />
-          <Bar dataKey={yKey} name={name} radius={[6, 6, 0, 0]}>
-            {data.map((_, i) => (
-              <Cell key={i} fill={COLORS[i % COLORS.length]} />
-            ))}
-          </Bar>
+          <Bar dataKey={yKey} name={name} fill="#2563eb" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

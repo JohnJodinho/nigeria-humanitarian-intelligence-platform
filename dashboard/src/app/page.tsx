@@ -69,6 +69,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Rec
       <MapCard
         title="People in need by LGA — map"
         definition="Each bubble is an LGA, sized by people in need and coloured by state. Tap a bubble for the exact figure."
+        page="overview"
         points={pinPoints(mapRows)}
         legend={[
           { color: "#2563eb", label: "Borno" },

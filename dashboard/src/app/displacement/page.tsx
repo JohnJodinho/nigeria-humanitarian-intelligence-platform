@@ -5,7 +5,7 @@ import { FilterBar } from "@/components/FilterBar";
 import { DataBanner } from "@/components/DataBanner";
 import { KpiCard } from "@/components/KpiCard";
 import { ChartCard } from "@/components/ChartCard";
-import { BarChartCard, LineChartCard } from "@/components/Charts";
+import { LineChartCard } from "@/components/Charts";
 import { MapCard } from "@/components/MapLazy";
 import { idpPoints } from "@/lib/mapPoints";
 import { IDP_DISTINCT_LGAS } from "@/lib/snapshot";
@@ -39,6 +39,7 @@ export default async function DisplacementPage({ searchParams }: { searchParams:
         <MapCard
           title={`Displaced people by LGA — Round ${data.idpLatest.round} map`}
           definition="Each bubble is an LGA, sized by displaced people in the latest round. Tap a bubble for the exact figure."
+          page="displacement"
           points={idpPoints(mapRows)}
           legend={[{ color: "#7c3aed", label: `Displaced, Round ${data.idpLatest.round}` }]}
           note="Bubbles sit on LGA centre points from dim_admin2. No LGA boundaries are shown — the database holds centre points only. LGAs outside Borno, Adamawa and Yobe are included when the live data has their coordinates."
@@ -48,14 +49,12 @@ export default async function DisplacementPage({ searchParams }: { searchParams:
           The per-LGA map shows the latest round (Round {data.idpLatest.round}). Select that round, or clear the round filter, to see it.
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="IDPs by reporting round" definition="Hover a point for the round total. The latest round is the current figure.">
-          <LineChartCard data={rounds.map((r) => ({ name: `Round ${r.round}`, total: r.total }))} xKey="name" yKey="total" name="IDPs" />
-        </ChartCard>
-        <ChartCard title="IDPs by round (bars)" definition="Same data as bars, for easier round-to-round comparison.">
-          <BarChartCard data={rounds.map((r) => ({ name: `R${r.round}`, total: r.total }))} xKey="name" yKey="total" name="IDPs" />
-        </ChartCard>
-      </div>
+      {/* One round-by-round chart only. The duplicate rainbow bar chart
+          showed the same 52 rounds as the line chart and passed no extra
+          information, so it was removed; the line chart is the clearer one. */}
+      <ChartCard title="IDPs by reporting round" definition="Hover a point for the round total. The latest round is the current figure.">
+        <LineChartCard data={rounds.map((r) => ({ name: `Round ${r.round}`, total: r.total }))} xKey="name" yKey="total" name="IDPs" />
+      </ChartCard>
     </div>
   );
 }

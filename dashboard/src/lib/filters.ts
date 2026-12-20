@@ -9,6 +9,7 @@ export type Filters = {
   round: string;
   orgType: string;
   q: string;
+  mapstyle: string; // "" = auto (page default, follows dark/light theme)
 };
 
 export const DEFAULT_FILTERS: Filters = {
@@ -22,6 +23,7 @@ export const DEFAULT_FILTERS: Filters = {
   round: "",
   orgType: "",
   q: "",
+  mapstyle: "",
 };
 
 export function parseFilters(sp: Record<string, string | string[] | undefined>): Filters {
@@ -40,6 +42,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     round: one("round"),
     orgType: one("orgType"),
     q: one("q"),
+    mapstyle: one("mapstyle"),
   };
 }
 
@@ -54,6 +57,7 @@ export function activeChips(f: Filters): string[] {
   if (f.round) chips.push(`Round: ${f.round}`);
   if (f.orgType) chips.push(`Org type: ${f.orgType}`);
   if (f.q) chips.push(`Search: ${f.q}`);
+  if (f.mapstyle) chips.push(`Map: ${f.mapstyle}`);
   return chips;
 }
 

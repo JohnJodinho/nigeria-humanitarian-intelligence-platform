@@ -38,6 +38,7 @@ export default async function PresencePage({ searchParams }: { searchParams: Rec
       <MapCard
         title="Partners per LGA — map"
         definition="Each bubble is an LGA, sized by the number of operating partners. Tap a bubble for the partner count and people in need."
+        page="presence"
         points={presencePoints(mapRows)}
         legend={[{ color: "#059669", label: "Partners present (bubble size = partner count)" }]}
         note="Bubbles sit on LGA centre points from dim_admin2. No LGA boundaries are shown — the database holds centre points only."
