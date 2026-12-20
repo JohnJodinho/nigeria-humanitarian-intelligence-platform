@@ -16,7 +16,7 @@ Next.js + TypeScript dashboard for the Nigeria Humanitarian Intelligence Platfor
 
 ## Stack
 
-Next.js 14 App Router, TypeScript, Tailwind CSS, shadcn/ui-style components, Recharts, lucide-react.
+Next.js 14 App Router, TypeScript, Tailwind CSS, shadcn/ui-style components, Recharts, lucide-react, Leaflet (maps, Mapbox Streets v12 basemap).
 
 ## Data
 
@@ -29,6 +29,7 @@ Verified figures (19 Dec 2026): people in need 7,847,048 in 2025 across 65 LGAs 
 1. Run the RLS SQL in `../sql/006_enable_rls_core_readonly.sql` in the Supabase SQL Editor (enables RLS on the 9 core tables with a read-only SELECT policy for anon). The ETL connects as `postgres` and bypasses RLS.
 2. In Supabase Dashboard > Project Settings > API > Exposed schemas, add `core`. Do not expose `audit`.
 3. Copy the **anon public** key (never the service_role key) into Vercel as `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Locally, copy `.env.example` to `.env.local` and fill it in.
-4. `npm install && npm run dev` — or deploy on Vercel with Root Directory set to `dashboard/`.
+4. Copy your Mapbox **public** token (`pk.`, never a secret token) into Vercel as `NEXT_PUBLIC_MAPBOX_TOKEN`, and into `.env.local` for local development. The maps use Mapbox Streets v12 tiles; without this variable the maps show a message saying the token is not set, instead of tiles.
+5. `npm install && npm run dev` — or deploy on Vercel with Root Directory set to `dashboard/`.
 
 Until the anon key is set and `core` is exposed, pages show the labelled verified snapshot instead of live data.

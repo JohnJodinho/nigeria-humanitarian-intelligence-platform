@@ -1,13 +1,12 @@
 // Interactive Leaflet map — client only, loaded with ssr: false via MapLazy.
 // Points are LGA centre points from core.dim_admin2 latitude/longitude.
 // No LGA boundaries are drawn and none are invented: each bubble sits on
-// the LGA's recorded centre point. Tiles are standard OpenStreetMap
-// tiles (https://tile.openstreetmap.org/{z}/{x}/{y}.png), which need no
-// API key. The CARTO basemap previously used here now requires an API
-// key and rendered only an "API KEY REQUIRED" watermark, so it was
-// removed. OSM tiles are light on mobile data and keep the bubbles
-// readable. scrollWheelZoom is off so the page can
-// still be scrolled on mobile; pinch zoom and the +/- buttons work.
+// the LGA's recorded centre point. Tiles are Mapbox Streets v12
+// (https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x),
+// read from the NEXT_PUBLIC_MAPBOX_TOKEN environment variable at runtime.
+// No token is hardcoded here: if the variable is not set in Vercel, the
+// map shows a clear message instead of grey tiles. scrollWheelZoom is off
+// so the page can still be scrolled on mobile; pinch zoom and the +/- buttons work.
 "use client";
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
@@ -46,6 +45,7 @@ export default function MapView({
   const mapRef = useRef<any>(null);
   const layerRef = useRef<any>(null);
   const [ready, setReady] = useState(false);
+  const [tokenMissing, setTokenMissing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,10 +57,20 @@ export default function MapView({
         zoomControl: true,
         attributionControl: true,
       }).setView([10.9, 12.4], 7);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).addTo(map);
+      const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+      if (token) {
+        L.tileLayer(
+          `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=${token}`,
+          {
+            maxZoom: 19,
+            tileSize: 256,
+            attribution:
+              '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          }
+        ).addTo(map);
+      } else {
+        setTokenMissing(true);
+      }
       mapRef.current = map;
       layerRef.current = L.layerGroup().addTo(map);
       setReady(true);
@@ -112,6 +122,11 @@ export default function MapView({
       <p className="mt-1 text-xs text-muted-foreground">{definition}</p>
       <div className="relative mt-3 h-[320px] w-full overflow-hidden rounded-lg border sm:h-[420px]">
         <div ref={ref} className="h-full w-full" aria-label={title} />
+        {tokenMissing && (
+          <div className="absolute inset-x-0 top-0 z-10 bg-amber-100 px-3 py-2 text-center text-xs font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+            Map tiles unavailable: the Mapbox token is not set yet. Add NEXT_PUBLIC_MAPBOX_TOKEN in Vercel and redeploy.
+          </div>
+        )}
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center bg-muted text-sm text-muted-foreground">
             Map loading…
