@@ -10,6 +10,16 @@ import {
 } from "./supabase";
 import { GAP_LGAS_2025, PIN_BY_STATE_2025 } from "./snapshot";
 
+export type LgaPoint = {
+  code: string;
+  name: string;
+  state: string;
+  pin: number;
+  orgs: number;
+  lat: number | null;
+  lng: number | null;
+};
+
 export type DashboardData = {
   live: boolean;
   error?: string;
@@ -19,11 +29,13 @@ export type DashboardData = {
   needsRows: number;
   idpLatest: { round: number; total: number; lgas: number; date: string };
   idpByRound: { round: number; total: number; lgas: number }[];
+  idpByLga: { code: string; name: string; state: string; total: number; lat: number | null; lng: number | null }[];
   partners: number;
   presenceLgas: number;
   presenceBySector: { sector: string; lgas: number }[];
-  orgsPerLga: { code: string; name: string; state: string; pin: number; orgs: number }[];
-  gapLgas: { code: string; name: string; state: string; pin: number; orgs: number }[];
+  orgsPerLga: LgaPoint[];
+  gapLgas: LgaPoint[];
+  pinByLga: LgaPoint[];
   gapAffected: number;
   admin2ByCode: Record<string, Admin2Row>;
 };
@@ -111,30 +123,51 @@ export async function loadDashboard(period: "2025" | "2024"): Promise<DashboardD
   const pinByLga = new Map<string, number>();
   for (const r of totalRows) pinByLga.set(r.admin2_code, r.population || 0);
 
-  const orgsPerLga = [...orgsByLga.entries()].map(([code, orgs]) => {
+  const point = (code: string, pin: number, orgs: number): LgaPoint => {
     const a = admin2ByCode[code];
     return {
       code,
       name: a?.admin2_name || code,
       state: a ? STATE_BY_ADMIN1[a.admin1_code] || a.admin1_code : "",
-      pin: pinByLga.get(code) || 0,
-      orgs: orgs.size,
+      pin,
+      orgs,
+      lat: a?.latitude ?? null,
+      lng: a?.longitude ?? null,
     };
-  });
+  };
+  const pinByLgaList = [...pinByLga.entries()]
+    .map(([code, pin]) => point(code, pin, orgsByLga.get(code)?.size || 0))
+    .sort((a, b) => b.pin - a.pin);
+
+  // IDPs per LGA, latest round only (same round as the headline).
+  const latestRound = rounds.length ? rounds[rounds.length - 1][0] : 52;
+  const idpByLgaMap = new Map<string, number>();
+  for (const r of idps.rows) {
+    if (r.reporting_round !== latestRound) continue;
+    idpByLgaMap.set(r.admin2_code, (idpByLgaMap.get(r.admin2_code) || 0) + (r.population || 0));
+  }
+  const idpByLga = [...idpByLgaMap.entries()]
+    .map(([code, total]) => {
+      const a = admin2ByCode[code];
+      return {
+        code,
+        name: a?.admin2_name || code,
+        state: a ? STATE_BY_ADMIN1[a.admin1_code] || a.admin1_code : "",
+        total,
+        lat: a?.latitude ?? null,
+        lng: a?.longitude ?? null,
+      };
+    })
+    .sort((a, b) => b.total - a.total);
+
+  const orgsPerLga = [...orgsByLga.entries()].map(([code, orgs]) =>
+    point(code, pinByLga.get(code) || 0, orgs.size)
+  );
   // Gap: PIN >= 50,000 and fewer than 10 partners, plus LGAs with need
   // and no presence at all (orgs = 0).
   const gapLgas = totalRows
     .filter((r) => (r.population || 0) >= 50000)
-    .map((r) => {
-      const a = admin2ByCode[r.admin2_code];
-      return {
-        code: r.admin2_code,
-        name: a?.admin2_name || r.admin2_code,
-        state: a ? STATE_BY_ADMIN1[a.admin1_code] || a.admin1_code : "",
-        pin: r.population || 0,
-        orgs: orgsByLga.get(r.admin2_code)?.size || 0,
-      };
-    })
+    .map((r) => point(r.admin2_code, r.population || 0, orgsByLga.get(r.admin2_code)?.size || 0))
     .filter((g) => g.orgs < 10)
     .sort((a, b) => b.pin - a.pin);
 
@@ -148,13 +181,17 @@ export async function loadDashboard(period: "2025" | "2024"): Promise<DashboardD
       ? { round: latest[0], total: latest[1].total, lgas: latest[1].lgas.size, date: latest[1].date.slice(0, 10) }
       : { round: 52, total: 2368731, lgas: 107, date: "2026-03-31" },
     idpByRound,
+    idpByLga,
     partners: new Set(presence.rows.map((r) => r.org_acronym)).size,
     presenceLgas: orgsByLga.size,
     presenceBySector: [...lgasBySector.entries()]
       .map(([sector, lgas]) => ({ sector, lgas: lgas.size }))
       .sort((a, b) => b.lgas - a.lgas),
     orgsPerLga,
-    gapLgas: gapLgas.length ? gapLgas : GAP_LGAS_2025,
+    gapLgas: gapLgas.length
+      ? gapLgas
+      : GAP_LGAS_2025.map((g) => ({ ...g, lat: null, lng: null })),
+    pinByLga: pinByLgaList,
     gapAffected: gapLgas.reduce((s, g) => s + g.pin, 0),
     admin2ByCode,
   };

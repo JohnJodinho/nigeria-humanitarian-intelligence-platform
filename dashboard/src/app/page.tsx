@@ -7,6 +7,8 @@ import { DataBanner } from "@/components/DataBanner";
 import { KpiCard, SkeletonCard } from "@/components/KpiCard";
 import { ChartCard } from "@/components/ChartCard";
 import { BarChartCard, DonutCard, LineChartCard } from "@/components/Charts";
+import { MapCard } from "@/components/MapLazy";
+import { pinPoints } from "@/lib/mapPoints";
 import { PIN_2024, PIN_2025 } from "@/lib/snapshot";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Rec
   const pinTotal = filters.state
     ? pinByState.reduce((s, x) => s + x.pin, 0)
     : data.pinTotal;
+
+  const mapRows = data.pinByLga.filter(
+    (r) =>
+      (!filters.state || r.state === filters.state) &&
+      (!filters.q || r.name.toLowerCase().includes(filters.q.toLowerCase()))
+  );
 
   return (
     <div className="space-y-4">
@@ -58,6 +66,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Rec
           />
         </div>
       </Suspense>
+      <MapCard
+        title="People in need by LGA — map"
+        definition="Each bubble is an LGA, sized by people in need and coloured by state. Tap a bubble for the exact figure."
+        points={pinPoints(mapRows)}
+        legend={[
+          { color: "#2563eb", label: "Borno" },
+          { color: "#059669", label: "Adamawa" },
+          { color: "#d97706", label: "Yobe" },
+        ]}
+        note="Bubbles sit on LGA centre points from dim_admin2. No LGA boundaries are shown — the database holds centre points only."
+      />
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="People in need by state" definition="Hover a bar for the exact figure. Click a state filter above to focus one state.">
           <BarChartCard data={pinByState.map((s) => ({ name: s.state, pin: s.pin }))} xKey="name" yKey="pin" name="People in need" />

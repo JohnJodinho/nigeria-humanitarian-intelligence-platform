@@ -6,6 +6,8 @@ import { DataBanner } from "@/components/DataBanner";
 import { KpiCard } from "@/components/KpiCard";
 import { ChartCard } from "@/components/ChartCard";
 import { BarChartCard, LineChartCard } from "@/components/Charts";
+import { MapCard } from "@/components/MapLazy";
+import { idpPoints } from "@/lib/mapPoints";
 import { IDP_DISTINCT_LGAS } from "@/lib/snapshot";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,14 @@ export default async function DisplacementPage({ searchParams }: { searchParams:
   const filters = parseFilters(searchParams);
   const { data, live, error } = await load(filters.period);
   const rounds = filters.round ? data.idpByRound.filter((r) => String(r.round) === filters.round) : data.idpByRound;
+  // The per-LGA map is for the latest round only. If an older round is
+  // selected, the map is hidden rather than showing the wrong round.
+  const showMap = !filters.round || filters.round === String(data.idpLatest.round);
+  const mapRows = data.idpByLga.filter(
+    (r) =>
+      (!filters.state || r.state === filters.state) &&
+      (!filters.q || r.name.toLowerCase().includes(filters.q.toLowerCase()))
+  );
   return (
     <div className="space-y-4">
       <PageHeader title="Displacement Tracking & IDP Dynamics" description="IOM DTM survey rounds, geographic concentration and top IDP-burden LGAs. Filter by reporting round." />
@@ -25,6 +35,19 @@ export default async function DisplacementPage({ searchParams }: { searchParams:
         <KpiCard label="Distinct LGAs surveyed" value={fmt(IDP_DISTINCT_LGAS)} sub="All rounds" definition="336 distinct LGAs appear in fact_idps across all rounds and operations. The card figure of 331 surveyed LGAs is the older README snapshot." />
         <KpiCard label="IDP rows loaded" value={fmt(12415)} sub="fact_idps" definition="Rows in the IDP fact table. The headline is always one round, never the sum of all rows." />
       </div>
+      {showMap ? (
+        <MapCard
+          title={`Displaced people by LGA — Round ${data.idpLatest.round} map`}
+          definition="Each bubble is an LGA, sized by displaced people in the latest round. Tap a bubble for the exact figure."
+          points={idpPoints(mapRows)}
+          legend={[{ color: "#7c3aed", label: `Displaced, Round ${data.idpLatest.round}` }]}
+          note="Bubbles sit on LGA centre points from dim_admin2. No LGA boundaries are shown — the database holds centre points only. LGAs outside Borno, Adamawa and Yobe are included when the live data has their coordinates."
+        />
+      ) : (
+        <div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+          The per-LGA map shows the latest round (Round {data.idpLatest.round}). Select that round, or clear the round filter, to see it.
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="IDPs by reporting round" definition="Hover a point for the round total. The latest round is the current figure.">
           <LineChartCard data={rounds.map((r) => ({ name: `Round ${r.round}`, total: r.total }))} xKey="name" yKey="total" name="IDPs" />

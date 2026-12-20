@@ -32,5 +32,13 @@
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
+  overflow-x: clip;
 }
 * { border-color: hsl(var(--border)); }
+
+/* Keep Leaflet's panes and zoom control below the sticky filter bar
+   (z-20) and the mobile bottom nav (z-30), so the map never covers them. */
+.leaflet-container { z-index: 0; font: inherit; }
+.leaflet-pane { z-index: 1; }
+.leaflet-top, .leaflet-bottom { z-index: 10; }
+.leaflet-control-zoom a { min-width: 36px; min-height: 36px; line-height: 36px; }

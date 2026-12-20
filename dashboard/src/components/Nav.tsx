@@ -81,13 +81,13 @@ export function Sidebar() {
 export function MobileNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t bg-card py-2 lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex min-h-[56px] justify-around border-t bg-card pb-[env(safe-area-inset-bottom)] pt-2 lg:hidden">
       {NAV.slice(0, 5).map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-label={item.label}
-          className={cn("flex flex-col items-center gap-0.5 px-2 text-[10px]", pathname === item.href ? "font-semibold text-primary" : "text-muted-foreground")}
+          className={cn("flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px]", pathname === item.href ? "font-semibold text-primary" : "text-muted-foreground")}
         >
           <item.icon className="h-5 w-5" /> {item.label.split(" ")[0]}
         </Link>

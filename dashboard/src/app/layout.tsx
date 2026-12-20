@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <div className="flex min-h-screen">
           <Sidebar />
-          <main className="min-w-0 flex-1 pb-20 lg:pb-8">
+          <main className="min-w-0 flex-1 pb-28 lg:pb-8">
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</div>
           </main>
         </div>

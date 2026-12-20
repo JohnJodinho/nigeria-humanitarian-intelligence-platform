@@ -32,7 +32,7 @@ export function FilterBar({ filters, showRound = false }: { filters: Filters; sh
   };
 
   const selectCls =
-    "rounded-lg border bg-background px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary";
+    "min-h-[44px] rounded-lg border bg-background px-2 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary";
 
   return (
     <div className="sticky top-0 z-20 -mx-4 border-b bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:bg-card">
@@ -73,11 +73,11 @@ export function FilterBar({ filters, showRound = false }: { filters: Filters; sh
             <option value="19">Round 19</option>
           </select>
         )}
-        <div className="relative min-w-[180px] flex-1">
+        <div className="relative min-w-[180px] basis-full sm:basis-auto sm:flex-1">
           <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             aria-label="Search an LGA"
-            className="w-full rounded-lg border bg-background py-2 pl-8 pr-2 text-sm"
+            className="min-h-[44px] w-full rounded-lg border bg-background py-2.5 pl-8 pr-2 text-sm"
             placeholder="Search an LGA, e.g. Kukawa…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -87,10 +87,10 @@ export function FilterBar({ filters, showRound = false }: { filters: Filters; sh
             onBlur={() => set("q", q)}
           />
         </div>
-        <button type="button" onClick={() => router.replace(pathname)} className="flex items-center gap-1 rounded-lg border px-2 py-2 text-sm hover:bg-muted">
+        <button type="button" onClick={() => router.replace(pathname)} className="flex min-h-[44px] items-center gap-1 rounded-lg border px-3 py-2.5 text-sm hover:bg-muted">
           <RotateCcw className="h-4 w-4" /> Reset
         </button>
-        <button type="button" onClick={copyLink} className="flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground hover:opacity-90">
+        <button type="button" onClick={copyLink} className="flex min-h-[44px] items-center gap-1 rounded-lg bg-primary px-3 py-2.5 text-sm text-primary-foreground hover:opacity-90">
           <Copy className="h-4 w-4" /> {copied ? "Link copied" : "Copy share link"}
         </button>
       </div>

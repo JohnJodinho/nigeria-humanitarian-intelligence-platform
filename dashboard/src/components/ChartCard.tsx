@@ -27,12 +27,12 @@ export function ChartCard({
         </div>
         <div className="flex gap-1">
           {onExport && (
-            <button type="button" onClick={onExport} aria-label={`Export ${title}`} className="rounded-md border p-1.5 hover:bg-muted">
+            <button type="button" onClick={onExport} aria-label={`Export ${title}`} className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border p-2 hover:bg-muted">
               <Download className="h-4 w-4" />
             </button>
           )}
           {onExpand && (
-            <button type="button" onClick={onExpand} aria-label={`Expand ${title}`} className="rounded-md border p-1.5 hover:bg-muted">
+            <button type="button" onClick={onExpand} aria-label={`Expand ${title}`} className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border p-2 hover:bg-muted">
               <Maximize2 className="h-4 w-4" />
             </button>
           )}
