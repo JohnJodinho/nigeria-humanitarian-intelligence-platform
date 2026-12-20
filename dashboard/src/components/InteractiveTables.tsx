@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { DataTable } from "@/components/DataTable";
 import { LgaDrawer, type LgaDetail } from "@/components/LgaDrawer";
-import { fmt } from "@/lib/filters";
 
 export type GapRow = { code: string; name: string; state: string; pin: number; orgs: number };
 
@@ -16,10 +15,10 @@ export function GapTable({ rows }: { rows: GapRow[] }) {
         rows={rows}
         onRowClick={(r) => setSelected(r)}
         columns={[
-          { key: "name", label: "LGA", render: (r) => r.name, value: (r) => r.name },
-          { key: "state", label: "State", render: (r) => r.state, value: (r) => r.state },
-          { key: "pin", label: "People in need", render: (r) => fmt(r.pin), value: (r) => r.pin },
-          { key: "orgs", label: "Partners", render: (r) => String(r.orgs), value: (r) => r.orgs },
+          { key: "name", label: "LGA" },
+          { key: "state", label: "State" },
+          { key: "pin", label: "People in need", format: "number" },
+          { key: "orgs", label: "Partners", format: "number" },
         ]}
       />
       <LgaDrawer lga={selected} onClose={() => setSelected(null)} />

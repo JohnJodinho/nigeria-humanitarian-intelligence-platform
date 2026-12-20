@@ -42,10 +42,10 @@ export default async function PipelinePage({ searchParams }: { searchParams: Rec
         filename="nhip-pipeline-warnings.csv"
         rows={p.warnings}
         columns={[
-          { key: "endpoint", label: "Endpoint", render: (r) => r.endpoint, value: (r) => r.endpoint },
-          { key: "extracted", label: "Extracted", render: (r) => fmt(r.extracted), value: (r) => r.extracted },
-          { key: "inserted", label: "Inserted", render: (r) => fmt(r.inserted), value: (r) => r.inserted },
-          { key: "quarantined", label: "Quarantined", render: (r) => fmt(r.quarantined), value: (r) => r.quarantined },
+          { key: "endpoint", label: "Endpoint" },
+          { key: "extracted", label: "Extracted", format: "number" },
+          { key: "inserted", label: "Inserted", format: "number" },
+          { key: "quarantined", label: "Quarantined", format: "number" },
         ]}
       />
       <p className="text-xs text-muted-foreground">{p.quarantineNote}</p>

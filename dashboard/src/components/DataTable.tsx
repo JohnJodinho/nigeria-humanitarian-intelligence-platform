@@ -3,7 +3,25 @@ import { useMemo, useState } from "react";
 import { ArrowUpDown, Download } from "lucide-react";
 import { downloadCsv } from "@/lib/utils";
 
-export type Column<T> = { key: string; label: string; render: (row: T) => React.ReactNode; value: (row: T) => string | number };
+// Columns are plain serializable descriptors on purpose: the pages that
+// render this table are Server Components, and functions cannot be passed
+// from a Server Component to a Client Component. Passing `render` / `value`
+// functions here crashed /pipeline and /presence with
+// "Functions cannot be passed directly to Client Components".
+// Formatting is done inside this client component instead.
+export type Column = { key: string; label: string; format?: "number" };
+
+function cellValue(row: Record<string, unknown>, key: string): string | number {
+  const v = row[key];
+  if (typeof v === "number") return v;
+  return String(v ?? "");
+}
+
+function formatCell(row: Record<string, unknown>, col: Column): string {
+  const v = row[col.key];
+  if (col.format === "number" && typeof v === "number") return v.toLocaleString("en-US");
+  return String(v ?? "");
+}
 
 export function DataTable<T extends Record<string, unknown>>({
   title,
@@ -13,7 +31,7 @@ export function DataTable<T extends Record<string, unknown>>({
   onRowClick,
 }: {
   title: string;
-  columns: Column<T>[];
+  columns: Column[];
   rows: T[];
   filename: string;
   onRowClick?: (row: T) => void;
@@ -21,15 +39,14 @@ export function DataTable<T extends Record<string, unknown>>({
   const [sortKey, setSortKey] = useState<string>(columns[0]?.key ?? "");
   const [desc, setDesc] = useState(true);
   const sorted = useMemo(() => {
-    const col = columns.find((c) => c.key === sortKey);
-    if (!col) return rows;
+    if (!sortKey) return rows;
     return [...rows].sort((a, b) => {
-      const av = col.value(a);
-      const bv = col.value(b);
+      const av = cellValue(a, sortKey);
+      const bv = cellValue(b, sortKey);
       const cmp = typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv));
       return desc ? -cmp : cmp;
     });
-  }, [rows, columns, sortKey, desc]);
+  }, [rows, sortKey, desc]);
 
   return (
     <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
@@ -75,7 +92,7 @@ export function DataTable<T extends Record<string, unknown>>({
             >
               {columns.map((c) => (
                 <td key={c.key} className="px-4 py-2">
-                  {c.render(row)}
+                  {formatCell(row, c)}
                 </td>
               ))}
             </tr>

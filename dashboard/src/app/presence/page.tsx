@@ -41,10 +41,10 @@ export default async function PresencePage({ searchParams }: { searchParams: Rec
         filename="nhip-partners-per-lga.csv"
         rows={rows}
         columns={[
-          { key: "name", label: "LGA", render: (r) => r.name, value: (r) => r.name },
-          { key: "state", label: "State", render: (r) => r.state, value: (r) => r.state },
-          { key: "orgs", label: "Partners", render: (r) => String(r.orgs), value: (r) => r.orgs },
-          { key: "pin", label: "People in need", render: (r) => fmt(r.pin), value: (r) => r.pin },
+          { key: "name", label: "LGA" },
+          { key: "state", label: "State" },
+          { key: "orgs", label: "Partners", format: "number" },
+          { key: "pin", label: "People in need", format: "number" },
         ]}
       />
     </div>
